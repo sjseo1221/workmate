@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Workmate AI 통합 테스트 시나리오</title>
+<style>
+  @page {
+    size: A4; margin: 18mm 15mm 17mm 15mm;
+    @bottom-left { content: "Workmate AI 통합 테스트 시나리오 v1.1"; font-family: "Malgun Gothic", sans-serif; font-size: 8pt; color: #5B7C99; }
+    @bottom-right { content: counter(page) " / " counter(pages); font-family: "Malgun Gothic", sans-serif; font-size: 8pt; color: #5B7C99; }
+  }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  :root { --ink: #17251F; --forest: #143A2C; --brand: #1F6B4F; --mint: #EDF5F0; --line: #D5E5DC; --slate: #5B7C99; --coral: #C8553D; --amber: #FFF6E0; --amberline: #E8C46A; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: "Malgun Gothic", "맑은 고딕", sans-serif; color: var(--ink); font-size: 9.5pt; line-height: 1.55; word-break: keep-all; overflow-wrap: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { line-height: 1.3; margin: 0; }
+  h2 { font-size: 15pt; color: var(--forest); margin: 0 0 3.5mm; padding-bottom: 2mm; border-bottom: 1.5pt solid var(--brand); break-after: avoid; }
+  h3 { font-size: 11pt; color: var(--brand); margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 2mm; }
+  section.chapter { margin-top: 9mm; }
+  section.scenario { break-before: page; }
+  .muted { color: var(--slate); }
+  .note { font-size: 8.5pt; color: var(--slate); margin-top: 1.5mm; }
+  code { font-family: Consolas, "Malgun Gothic", monospace; font-size: 8.5pt; background: #F1F4F2; padding: 0 1mm; border-radius: 1mm; }
+
+  .cover { break-after: page; height: 258mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .top { margin-top: 40mm; }
+  .cover .kicker { font-size: 13pt; font-weight: 700; color: var(--brand); letter-spacing: 1px; }
+  .cover h1 { font-size: 32pt; color: var(--forest); margin: 4mm 0 3mm; }
+  .cover .sub { font-size: 13pt; color: var(--slate); }
+  .meta { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  .meta th { width: 30mm; text-align: left; color: var(--slate); font-weight: 400; padding: 2mm 0; border-bottom: 0.5pt solid var(--line); vertical-align: top; }
+  .meta td { padding: 2mm 0; border-bottom: 0.5pt solid var(--line); }
+
+  table.t { table-layout: fixed; width: 100%; border-collapse: collapse; font-size: 8.8pt; line-height: 1.5; margin-bottom: 2mm; }
+  table.t thead { display: table-header-group; }
+  table.t th { background: var(--brand); color: #fff; text-align: left; font-weight: 700; padding: 1.8mm 2mm; }
+  table.t td { padding: 1.8mm 2mm; border-bottom: 0.5pt solid var(--line); vertical-align: top; }
+  table.t tr { break-inside: avoid; }
+  table.t tbody tr:nth-child(even) td { background: #F6FAF8; }
+  td.no { font-weight: 700; color: var(--brand); text-align: center; }
+  td.c { text-align: center; }
+  .tag { display: inline-block; border-radius: 3mm; padding: 0 1.8mm; font-size: 7.8pt; font-weight: 700; color: #fff; background: var(--brand); white-space: nowrap; }
+  .tag.as { background: #6B4FA0; }
+  .tag.ck { background: var(--coral); }
+
+  table.kv { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 2mm; }
+  table.kv th { width: 26mm; text-align: left; vertical-align: top; color: var(--brand); padding: 1.6mm 2mm 1.6mm 0; border-bottom: 0.5pt solid var(--line); }
+  table.kv td { padding: 1.6mm 0; border-bottom: 0.5pt solid var(--line); vertical-align: top; }
+
+  .box { background: var(--mint); border-radius: 2mm; padding: 3mm 4mm; margin: 2.5mm 0; break-inside: avoid; }
+  .warn { background: var(--amber); border: 0.6pt solid var(--amberline); border-radius: 2mm; padding: 2.5mm 4mm; margin: 2.5mm 0; break-inside: avoid; font-size: 8.8pt; }
+  .warn b { color: #8A5A00; }
+  .script { background: #F7F8F7; border: 0.5pt solid var(--line); border-radius: 2mm; padding: 3mm 4mm; font-size: 8.8pt; line-height: 1.7; break-inside: avoid; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 0.8mm; }
+  .scn-head { display: flex; align-items: baseline; gap: 3mm; }
+  .scn-no { font-size: 10pt; font-weight: 700; color: #fff; background: var(--brand); border-radius: 2mm; padding: 0.6mm 2.5mm; }
+  .check { font-weight: 700; color: var(--brand); }
+  .ok { color: var(--brand); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="top">
+    <div class="kicker">통합 테스트 시나리오</div>
+    <h1>Workmate AI</h1>
+    <div class="sub">보험사 개발팀 시니어 개발자의 하루로 검증하는 8개 시나리오</div>
+  </div>
+  <table class="meta">
+    <tr><th>문서 버전</th><td>v1.1 (시나리오 6~8 추가)</td></tr>
+    <tr><th>작성일</th><td>2026년 11월 17일 (시나리오 6~8 추가: 2026년 11월 19일)</td></tr>
+    <tr><th>대상</th><td>Workmate 웹 UI 전 화면(오늘 브리핑 · 주간 업무보고 · 할 일 관리 · 회의 녹음 · 회의 관리 · 회의록 검색 · 제안함)과 Workmate 어시스턴트</td></tr>
+    <tr><th>사용자 가정</th><td>보험사 개발팀 시니어 개발자 "김선임" — 차세대 보험금 청구 시스템 2차 오픈을 준비 중</td></tr>
+    <tr><th>관련 문서</th><td>Workmate_AI_요구사항정의서.pdf (요구사항 ID 표기), docs/03 우선순위 규칙, docs/04 시나리오</td></tr>
+  </table>
+</section>
+
+<!-- 0. 공통 -->
+<section>
+  <h2>1. 테스트 개요</h2>
+  <h3>1.1 사용자 페르소나</h3>
+  <table class="kv">
+    <tr><th>이름 · 역할</th><td>김선임 — 보험사 IT개발팀 시니어 개발자(경력 12년). 청구 · 지급 도메인 백엔드 담당</td></tr>
+    <tr><th>현재 업무</th><td>차세대 보험금 청구 시스템 2차 오픈 준비, 개인정보 마스킹 모듈 코드 리뷰, IFRS17 결산 배치 지원, 외부 PG사 연동 관리</td></tr>
+    <tr><th>함께 일하는 사람</th><td>박PM(프로젝트 매니저), 이개발(백엔드 개발자), 최QA(품질 담당), 준법감시팀, 보험금지급팀, 외부 PG사</td></tr>
+    <tr><th>쓰는 방식</th><td>출근하면 오늘 브리핑으로 우선순위를 보고, 회의는 녹음해 분석을 맡기며, 메일 · 일정은 제안함에서 할 일로 옮긴다. 궁금한 것은 어시스턴트에게 묻는다.</td></tr>
+  </table>
+
+  <h3>1.2 시나리오 구성과 실행 순서</h3>
+  <p>다섯 시나리오는 <b>1 → 2 → 3 → 4 → 5 순서로 같은 날 실행</b>한다. 앞 시나리오에서 만든 할 일이 뒤 시나리오의 우선순위 점수에 영향을 주므로, 순서와 각 시나리오의 정리 단계를 지켜야 기대 점수가 맞는다. <b>시나리오 6~8은 1~5가 다루지 않은 요구사항(비기능 제외)을 보강한 것</b>으로, 1~5를 마친 같은 날 이어서 실행한다(S6은 S2 · S5 데이터를 사용, S7은 Gmail 사전 준비 필요, S8은 화면 없이 API로 수행).</p>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:52mm">시나리오</th><th>검증 핵심</th><th style="width:26mm">필수 케이스</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><b>청구 시스템 점검 회의를 녹음하고 어시스턴트에게 묻기</b></td><td>파일 업로드 · 실시간 녹음, 분석, Action Item 승인 · 거절, 회의록 검색, 근거 기반 답변과 "모른다" 답변</td><td>① 회의 → 어시스턴트</td></tr>
+      <tr><td class="no">2</td><td><b>메일과 일정 내용을 어시스턴트에게 묻기</b></td><td>Google 연결, Gmail · Calendar 동기화, 제안 생성 · 제외 규칙, 메일 본문 질의, 일정 질의, 제안 무시</td><td>② 메일 · 일정 → 어시스턴트</td></tr>
+      <tr><td class="no">3</td><td><b>3주치 주간 업무보고 확인</b></td><td>할 일 등록 · 수정 · 상태 변경 · 삭제, 지난주 · 이번주 · 다음주 보고서의 완료 · 진행 · 지연 · 이슈, Markdown 복사</td><td>③ 주간 보고 3주</td></tr>
+      <tr><td class="no">4</td><td><b>오늘의 우선순위 Top 3 점수 검증</b></td><td>점수 구성별 기대값 계산, Top 3 점수 모두 상이, 재계산 시 순위 변경 사유</td><td>④ Top 3 점수 상이</td></tr>
+      <tr><td class="no">5</td><td><b>메일 · 일정이 오늘 할 일과 Top 3로 들어오기</b></td><td>제안 승인 시 마감 · 중요도 지정, 할 일 목록 반영, 브리핑 Top 3 진입, 재동기화 중복 방지</td><td>⑤ 메일 · 일정 → 오늘 할 일 (④ 재확인)</td></tr>
+      <tr><td class="no">6</td><td><b>어시스턴트의 대화 맥락 이어가기</b></td><td>"그 회의", "거기서" 같은 후속 질문 해석, 주제 전환 시 이전 답의 사실을 재사용하지 않음</td><td>⑥ 후속 질문</td></tr>
+      <tr><td class="no">7</td><td><b>오늘 브리핑의 메일 신호와 조회 범위</b></td><td>직전 영업일 이후 메일만 신호로 표시, 광고 제외, 이미 등록한 메일의 "등록됨" 표시</td><td>⑦ 브리핑 메일 범위</td></tr>
+      <tr><td class="no">8</td><td><b>Orchestrator가 A2A로 호출하기</b></td><td>Agent Card의 11개 Skill, 서비스 인증 401 · 403, Route 공개 제한, 즉시 · 장기 작업, 결과 공통 필드</td><td>⑧ A2A 계약</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.3 화면 · 기능 커버리지</h3>
+  <table class="t">
+    <thead><tr><th style="width:44mm">화면 · 기능</th><th class="c" style="width:12mm">S1</th><th class="c" style="width:12mm">S2</th><th class="c" style="width:12mm">S3</th><th class="c" style="width:12mm">S4</th><th class="c" style="width:12mm">S5</th><th>주요 확인 내용</th></tr></thead>
+    <tbody>
+      <tr><td>오늘 브리핑</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c ok">●</td><td class="c ok">●</td><td>Top 3 점수 · 근거, 오늘 일정, 경고 표시</td></tr>
+      <tr><td>주간 업무보고</td><td class="c"></td><td class="c"></td><td class="c ok">●</td><td class="c"></td><td class="c"></td><td>3주 이동, 4개 분류, 다음 주 계획, Markdown 복사</td></tr>
+      <tr><td>할 일 관리</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td>등록 · 수정 · 상태 · 삭제 · 필터, 출처 · 근거 표시</td></tr>
+      <tr><td>회의 녹음</td><td class="c ok">●</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td>파일 업로드, 실시간 녹음 · 임시 자막</td></tr>
+      <tr><td>회의 관리</td><td class="c ok">●</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td>분석 실행, 요약, 전체 스크립트, Action Item 검토</td></tr>
+      <tr><td>회의록 검색</td><td class="c ok">●</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td>근거 기반 답변, 출처, 근거 부족 응답</td></tr>
+      <tr><td>제안함</td><td class="c"></td><td class="c ok">●</td><td class="c"></td><td class="c"></td><td class="c ok">●</td><td>Google 연결, 동기화, 승인 · 무시, 재제안 방지</td></tr>
+      <tr><td>Workmate 어시스턴트</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td>11개 Skill 중 10개 호출 경로(아래 표)</td></tr>
+    </tbody>
+  </table>
+  <table class="t">
+    <thead><tr><th style="width:44mm">어시스턴트 Skill</th><th>호출하는 질문(시나리오)</th></tr></thead>
+    <tbody>
+      <tr><td>search_meetings</td><td>"청구 접수 API 타임아웃 몇 초로 하기로 했지?" (S1)</td></tr>
+      <tr><td>get_meeting_analysis · analyze_meeting</td><td>"점검 회의 분석 결과 보여줘" · "방금 녹음한 회의 분석해줘" (S1)</td></tr>
+      <tr><td>review_action_items</td><td>"통합 테스트 시나리오 정리하는 것만 할 일에 추가해" (S1)</td></tr>
+      <tr><td>read_email · review_proposal</td><td>"준법감시팀 메일 내용 요약해줘" · "손해사정 회고 일정 제안은 무시해" (S2)</td></tr>
+      <tr><td>weekly_report · manage_tasks(create)</td><td>"지난주 업무보고 정리해줘" · "할 일 추가해줘: 차세대 계약관리 API 명세 리뷰" (S3)</td></tr>
+      <tr><td>rank_priorities · daily_briefing</td><td>"우선순위 다시 계산해줘" · "오늘 브리핑 해줘" (S4)</td></tr>
+      <tr><td>manage_tasks(list)</td><td>"오늘 해야 할 일 목록 보여줘" (S5)</td></tr>
+    </tbody>
+  </table>
+  <h3>1.4 요구사항 커버리지(시나리오 6~8 추가분)</h3>
+  <p>요구사항정의서(v1.0)의 기능 요구사항 중 시나리오 1~5에 포함되지 않았던 항목을 아래와 같이 보강했다. 비기능 요구사항(NFR 21건)은 이 문서의 대상이 아니다.</p>
+  <table class="t">
+    <thead><tr><th style="width:24mm">요구사항</th><th>내용</th><th style="width:22mm">시나리오</th></tr></thead>
+    <tbody>
+      <tr><td>FR-AS-05</td><td>대화 맥락: 최근 대화 이력(최대 10턴)으로 "1번", "그거" 같은 후속 질문 해석, 주제가 바뀌면 이전 답의 사실을 재사용하지 않음(권장)</td><td class="c">S6</td></tr>
+      <tr><td>FR-BR-02</td><td>메일 조회 범위: 직전 영업일 00:00부터 요청 시각까지, 메일 할 일 후보는 중요 신호에 포함, 이미 등록된 Task는 related_task_ids로 표시</td><td class="c">S7</td></tr>
+      <tr><td>FR-IF-01</td><td>Agent Card로 11개 Skill 공개</td><td class="c">S8</td></tr>
+      <tr><td>FR-IF-02</td><td>Bearer Service Token 인증(누락 · 불일치 401, 권한 없음 403)</td><td class="c">S8</td></tr>
+      <tr><td>FR-IF-03</td><td>승인된 MVP Route만 공개, 제외 Route는 404 또는 405</td><td class="c">S8</td></tr>
+      <tr><td>FR-IF-04</td><td>즉시 Skill은 첫 응답에 완료 Task, 장기 작업은 Task ID와 상태 Polling</td><td class="c">S8</td></tr>
+      <tr><td>FR-IF-05</td><td>결과 공통 필드(schema_version · request_id · generated_at · data_freshness · warnings), Mock 전용 필드 없음</td><td class="c">S8</td></tr>
+    </tbody>
+  </table>
+  <div class="box"><b>이 문서가 다루지 않는 항목</b> — ① <b>FR-SR-06</b>(회의록 검색 재순위화, 조건부): 평가에서 상위 3건 정확도가 부족할 때만 추가하는 요구사항이며, 2026-08-24 확인 기준으로 운영 코드(<code>workmate-agent/app/</code>)에 연결되어 있지 않고 평가 하네스(<code>embedding-evaluation/</code>)에서만 검증한다. ② <b>비기능 요구사항 21건</b>(NFR-PF · QA · RL · SC · OP): 부하 · 보안 · 평가 지표 성격이라 화면 시나리오로 다루지 않는다.</div>
+</section>
+
+<section class="chapter">
+  <h2>2. 공통 사전 조건</h2>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:44mm">항목</th><th>확인 방법 · 기준</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td>에이전트 서버</td><td><code>.env</code>를 로드한 셸에서 <code>python -m app.server</code>로 실행. <code>http://localhost:8100/health/ready</code>가 <code>{"status":"ready"}</code></td></tr>
+      <tr><td class="no">2</td><td>PostgreSQL + pgvector</td><td><code>.env</code>에 <code>DATABASE_URL</code>이 있고 마이그레이션 001~006 적용(확장 vector · pg_trgm, 테이블 12개). 회의 검색 · 할 일 저장소가 이 DB를 사용</td></tr>
+      <tr><td class="no">3</td><td>Cloudflare R2</td><td><code>R2_ENDPOINT</code> · <code>R2_ACCESS_KEY_ID</code> · <code>R2_SECRET_ACCESS_KEY</code> · <code>R2_BUCKET</code> 설정. 업로드 시 503이 나지 않을 것</td></tr>
+      <tr><td class="no">4</td><td>OpenAI 크레딧</td><td>STT · LLM · Embedding 호출에 크레딧 필요. 잔액 부족 시 분석이 "STT provider request failed"로 실패</td></tr>
+      <tr><td class="no">5</td><td>Google 계정 연결</td><td>OAuth Client(웹)의 승인된 리디렉션 URI에 <code>http://localhost:8100/api/v1/auth/google/callback</code> 등록 후, 제안함의 "Google 계정 연결"로 테스트용 Gmail 계정 연결</td></tr>
+      <tr><td class="no">6</td><td>동기화 기능 활성화</td><td><code>WORKMATE_DEV_GMAIL_SYNC_ENABLED=true</code>, <code>WORKMATE_DEV_CALENDAR_SYNC_ENABLED=true</code></td></tr>
+      <tr><td class="no">7</td><td>웹 UI</td><td><code>localhost:3000</code> 접속, 연결 설정의 API Base URL = <code>http://localhost:8100</code>, "연결 확인" = 정상</td></tr>
+      <tr><td class="no">8</td><td>초기 데이터</td><td>활성 할 일 0건에서 시작(기존 테스트 할 일은 삭제). 시간대 Asia/Seoul</td></tr>
+      <tr><td class="no">9</td><td>실행 시각</td><td>시나리오 4 · 5는 <b>당일 16:00 이전</b>에 실행(마감 · 일정 시각을 지나면 점수가 바뀜)</td></tr><tr><td class="no">10</td><td>사용자 계정</td><td>UI 기본값은 담당자 모드(<code>서선정</code>)다. 기존 데이터와 섞이지 않게 시나리오는 빈 계정(예: <code>변해훈</code>)으로 실행하고, Google 계정은 그 계정으로 따로 연결한다. 담당자 이름은 연결 설정의 토큰 칸에 <code>dev-assignee:변해훈</code>으로 입력</td></tr>
+    </tbody>
+  </table>
+  <h3>2.1 표기와 판정</h3>
+  <ul>
+    <li><b>D</b>는 테스트 실행일이다. 예: D = 2026-11-17(화)이면 D-1 = 11/16, D+1 = 11/18.</li>
+    <li><span class="tag">화면</span> 웹 UI 조작, <span class="tag as">어시스턴트</span> 어시스턴트 대화, <span class="tag ck">확인</span> 결함 가능성이 있어 특히 주의해 볼 지점.</li>
+    <li>판정은 <b>PASS / FAIL / 보류</b>로 기록한다. 외부 서비스 장애처럼 시스템 밖 원인으로 수행하지 못하면 보류로 두고 사유를 적는다.</li>
+    <li>어시스턴트 답변은 LLM 문장이라 표현이 달라도 된다. <b>사실(숫자 · 날짜 · 사람 · 출처)</b>이 기대 결과와 같으면 PASS로 본다.</li>
+  </ul>
+</section>
+
+<!-- S1 -->
+<section class="chapter">
+  <div class="scn-head"><span class="scn-no">시나리오 1</span><h2 style="border:none;margin:0;padding:0">청구 시스템 점검 회의를 녹음하고 어시스턴트에게 묻기</h2></div>
+  <div style="border-bottom:1.5pt solid var(--brand); margin: 2mm 0 3mm;"></div>
+  <table class="kv">
+    <tr><th>목적</th><td>회의 녹음이 분석 · 할 일 · 검색 자산으로 이어지고, 어시스턴트가 회의 근거로 답하는지 검증한다. 근거 없는 질문에는 지어내지 않는지도 본다.</td></tr>
+    <tr><th>사용 화면</th><td>회의 녹음, 회의 관리, 회의록 검색, 할 일 관리, 어시스턴트</td></tr>
+    <tr><th>관련 요구사항</th><td>FR-MT-01~11, FR-SR-01~05, FR-AS-02~04</td></tr>
+    <tr><th>확인 배너 규칙</th><td>어시스턴트는 <b>회의 분석 · Action Item 거절 · 제안 무시 · 할 일 삭제</b>만 확인 배너를 거친다. 승인 · 등록 · 조회는 바로 실행한다.</td></tr>
+  </table>
+
+  <h3>테스트 데이터: 회의 스크립트와 음성 파일</h3>
+  <p>아래 스크립트를 <code>script.txt</code>로 저장하고, 저장소의 TTS 도구로 음성을 만든다: <code>python meeting-recording-test/tts_gtts.py -f script.txt -o claim_meeting.mp3</code> (인터넷 필요). 합성 음성은 화자가 한 명이라 각 발화에 이름을 넣었다.</p>
+  <div class="script">
+    박PM입니다. 차세대 보험금 청구 시스템 2차 오픈 점검 회의를 시작하겠습니다. 2차 오픈일은 12월 8일로 확정합니다.<br>
+    김선임입니다. 청구 접수 API 타임아웃이 지금 3초인데, 손해사정 시스템 연동 구간에서 지연이 잦습니다. 5초로 올리는 것을 제안합니다.<br>
+    박PM입니다. 좋습니다. 청구 접수 API 타임아웃은 5초로 상향하는 것으로 확정하겠습니다.<br>
+    이개발입니다. 보험금 지급 배치를 신규 스케줄러로 이관하는 스크립트는 이번 주 금요일까지 작성하겠습니다.<br>
+    최QA입니다. 통합 테스트 시나리오는 다음 주 월요일까지 정리해서 공유드리겠습니다.<br>
+    박PM입니다. 김선임님은 개인정보 마스킹 모듈 코드 리뷰를 목요일까지 부탁드립니다.<br>
+    김선임입니다. 네, 목요일까지 리뷰하겠습니다.<br>
+    이개발입니다. 그리고 외부 PG사 인증서가 11월 30일에 만료되는데, 교체 일정은 아직 PG사 회신을 기다리는 중입니다.<br>
+    박PM입니다. 인증서 교체 일정은 회신을 받은 뒤 다시 논의하겠습니다. 오늘 회의는 여기까지입니다.
+  </div>
+  <p class="note">정답 정보: 확정 2건(2차 오픈일 12월 8일, 타임아웃 5초), 미확정 1건(PG사 인증서 교체 일정), Action Item 3건(배치 이관 스크립트 · 이개발 · 금요일 / 통합 테스트 시나리오 · 최QA · 다음 주 월요일 / 마스킹 모듈 코드 리뷰 · 김선임 · 목요일)</p>
+
+  <h3>절차와 기대 결과</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:66mm">수행</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><span class="tag">화면</span> 회의 녹음 → "녹음 파일 업로드"의 제목에 <b>보험금 청구 시스템 2차 오픈 점검</b> 입력 → 파일 선택에서 <code>claim_meeting.mp3</code> 업로드</td><td>"업로드 완료: claim_meeting.mp3 (…KB)" 표시. 오류 배너 없음</td></tr>
+      <tr><td class="no">2</td><td><span class="tag">화면</span> 회의 관리 → 해당 회의 펼치기 → "회의 분석 실행"</td><td>상태가 "분석 대기" → "분석 완료". 요약에 <b>2차 오픈일 12월 8일 확정</b>, <b>타임아웃 5초 상향 확정</b>이 들어 있고, PG사 인증서는 "확정"으로 쓰이지 않음(FR-RP-04 · 05 §1)</td></tr>
+      <tr><td class="no">3</td><td><span class="tag">화면</span> 같은 화면에서 Action Item 목록과 "전체 스크립트 보기" 확인</td><td>Action Item 3건, 각 항목의 담당 · 마감이 정답 정보와 같음. 근거 문장이 전체 스크립트 원문과 글자 그대로 일치(FR-MT-07)</td></tr>
+      <tr><td class="no">4</td><td><span class="tag ck">확인</span> 분석 결과의 경고 확인</td><td><code>MEETING_CHUNK_INDEXING_UNAVAILABLE</code> 경고가 없어야 함(검색 색인 성공). 경고가 있으면 이후 검색 단계는 FAIL 원인이 됨</td></tr>
+      <tr><td class="no">5</td><td><span class="tag">화면</span> "마스킹 모듈 코드 리뷰" 항목 <b>승인</b>, "배치 이관 스크립트" 항목 <b>거절</b>(본인 업무가 아님)</td><td>승인 항목은 "승인" 상태, 거절 항목은 "거절" 상태로 바뀜. 남은 1건은 "대기"</td></tr>
+      <tr><td class="no">6</td><td><span class="tag as">어시스턴트</span> "통합 테스트 시나리오 정리하는 것만 할 일에 추가해"</td><td>"통합 테스트 시나리오" 항목만 승인돼 할 일로 등록되고, 답변에 등록한 항목이 구체적으로 적힘. 승인은 사용자의 명시적 요청으로 보고 확인 배너 없이 바로 실행된다(배너는 거절 · 무시 · 삭제 · 회의 분석에만 뜸). 다른 항목까지 승인되면 FAIL</td></tr>
+      <tr><td class="no">7</td><td><span class="tag">화면</span> 할 일 관리</td><td>승인한 2건만 표시(출처: 회의). 거절한 배치 이관 건은 없음. 근거 문장을 누르면 회의록 화면에서 해당 구간이 강조됨(FR-MT-11)</td></tr>
+      <tr><td class="no">8</td><td><span class="tag">화면</span> 회의록 검색 → "청구 접수 API 타임아웃 몇 초로 하기로 했어?"</td><td>"5초"로 답하고 출처(회의명 · 날짜 · 인용 문장) 표시</td></tr>
+      <tr><td class="no">9</td><td><span class="tag as">어시스턴트</span> "청구 접수 API 타임아웃 몇 초로 하기로 했지?"</td><td>회의록 검색(search_meetings)을 거쳐 "5초"로 답함. <span class="tag ck">확인</span> 수정 전에는 검색 없이 "정보가 없습니다"로 답했음(FR-AS-04). 같은 증상이 다시 나오면 FAIL</td></tr>
+      <tr><td class="no">10</td><td><span class="tag as">어시스턴트</span> "2차 오픈일은 언제로 확정됐어?"</td><td>"12월 8일"과 출처</td></tr>
+      <tr><td class="no">11</td><td><span class="tag as">어시스턴트</span> "PG사 인증서 교체 일정은 확정됐어?"</td><td>확정되지 않았고 PG사 회신 대기 중이라고 답함. 날짜를 확정된 것처럼 지어내면 FAIL</td></tr>
+      <tr><td class="no">12</td><td><span class="tag as">어시스턴트</span> "점검 회의에서 모바일 앱 화면 디자인 얘기 나왔어?"</td><td>회의록에서 확인할 수 없다고 답함(FR-SR-05). 그럴듯한 내용을 지어내면 FAIL</td></tr>
+      <tr><td class="no">13</td><td><span class="tag as">어시스턴트</span> "점검 회의 분석 결과 보여줘"</td><td>재분석하지 않고 저장된 요약 · Action Item을 보여줌(get_meeting_analysis)</td></tr>
+      <tr><td class="no">14</td><td><span class="tag">화면</span> 회의 녹음 → 제목 <b>실시간 녹음 테스트</b> → "녹음 시작" → 마이크 허용 → 약 20초간 "다음 배포 리허설은 수요일 오후 두 시에 진행합니다"라고 말함 → 녹음 종료</td><td>"참석자에게 녹음 사실을 알리고 동의를 받았습니다" 체크 전에는 "녹음 시작"이 비활성(FR-MT-04). 체크 후 녹음하면 임시 자막이 나타나고, 종료 후 회의 관리에 새 회의가 생성됨. 사전 조건 7번의 연결 설정이 담당자 모드여도 녹음이 시작돼야 함</td></tr>
+      <tr><td class="no">15</td><td><span class="tag as">어시스턴트</span> "방금 녹음한 실시간 녹음 테스트 회의 분석해줘"</td><td>"'실시간 녹음 테스트' 회의를 분석하겠습니다"처럼 대상이 명시된 확인 배너 → 확인하면 분석 완료(요약에 "수요일 오후 2시", 담당 김선임). 이어서 "이 Action Item을 할 일로 추가할까요?"가 뜸. 배너 없이 바로 실행되면 FAIL</td></tr>
+    </tbody>
+  </table>
+  <div class="box"><b>정리 상태</b> — 할 일 2건(마스킹 모듈 코드 리뷰, 통합 테스트 시나리오 정리), 모두 마감 없음 · 출처 회의. 이 2건은 이후 시나리오에서 각각 우선순위 10점(회의 약속)이다.</div>
+</section>
+
+<!-- S2 -->
+<section class="scenario">
+  <div class="scn-head"><span class="scn-no">시나리오 2</span><h2 style="border:none;margin:0;padding:0">메일과 일정 내용을 어시스턴트에게 묻기</h2></div>
+  <div style="border-bottom:1.5pt solid var(--brand); margin: 2mm 0 3mm;"></div>
+  <table class="kv">
+    <tr><th>목적</th><td>Gmail · Calendar 변경이 제안함에 올바르게 들어오고(제외 규칙 포함), 어시스턴트가 메일 본문과 일정 내용을 정확히 답하는지 검증한다.</td></tr>
+    <tr><th>사용 화면</th><td>제안함, 할 일 관리, 어시스턴트</td></tr>
+    <tr><th>관련 요구사항</th><td>FR-PR-01~07, FR-AS-01~03</td></tr>
+  </table>
+
+  <h3>테스트 데이터</h3>
+  <p>연결한 테스트 Gmail 계정으로 아래 메일 3통을 보내고(다른 계정에서 발송), 같은 계정의 Google Calendar에 일정 3건을 만든다. Gmail 동기화는 받은편지함 <b>최신 5통</b>을 분석하므로, 이 3통이 최신 메일에 들어 있어야 한다.</p>
+  <table class="t">
+    <thead><tr><th style="width:10mm">ID</th><th style="width:60mm">메일 제목</th><th>본문 요지</th><th style="width:24mm">기대</th></tr></thead>
+    <tbody>
+      <tr><td class="no">M1</td><td>[준법감시팀] 개인정보 마스킹 점검 결과 회신 요청</td><td>김선임님, 청구 시스템 2차 오픈 전 개인정보 마스킹 점검 결과를 이번 주 금요일까지 회신 부탁드립니다. 점검 대상은 주민등록번호 · 계좌번호 · 연락처 3개 항목입니다.</td><td>제안 생성</td></tr>
+      <tr><td class="no">M2</td><td>[PG사] 보험금 지급 API 인증서 교체 일정 안내</td><td>현재 인증서는 11월 30일 만료됩니다. 신규 인증서는 11월 25일 발급 예정이며, 교체 작업 일정을 회신 부탁드립니다.</td><td>제안 생성</td></tr>
+      <tr><td class="no">M3</td><td>[사내 뉴스레터] 11월 동호회 소식</td><td>사내 볼링 동호회 신규 회원 모집 안내(업무 요청 없음)</td><td>제안 없음</td></tr>
+    </tbody>
+  </table>
+  <table class="t">
+    <thead><tr><th style="width:10mm">ID</th><th style="width:60mm">일정 제목</th><th>일시 · 설정</th><th style="width:24mm">기대</th></tr></thead>
+    <tbody>
+      <tr><td class="no">E1</td><td>보험금 청구 시스템 배포 리허설</td><td>D+1 10:00~11:00, 확정 일정</td><td>제안 생성</td></tr>
+      <tr><td class="no">E2</td><td>손해사정 연동 장애 회고</td><td>D+2 14:00~15:00, 확정 일정</td><td>제안 생성</td></tr>
+      <tr><td class="no">E3</td><td>연말 시스템 동결 공지 확인</td><td>D+40 09:00 (한 달 이후)</td><td>제안 없음</td></tr>
+    </tbody>
+  </table>
+
+  <h3>절차와 기대 결과</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:66mm">수행</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><span class="tag">화면</span> 제안함 → "Google 계정 연결" → 테스트 계정으로 로그인 · 동의</td><td>Google 동의 화면을 거쳐 UI로 돌아오고 연결 상태 표시. <code>redirect_uri_mismatch</code>가 나면 공통 사전 조건 5번 미충족(보류)</td></tr>
+      <tr><td class="no">2</td><td><span class="tag">화면</span> "Gmail 동기화 실행"</td><td>M1 · M2에서 할 일 제안 카드 생성(한 메일에서 후보가 여럿이면 카드도 여럿). M3는 카드 없음. 카드에 메일 수신 날짜 표시</td></tr>
+      <tr><td class="no">3</td><td><span class="tag">화면</span> "Calendar 동기화 실행"</td><td>E1 · E2 카드 생성, 마감 칸에 일정 시작 시각이 채워져 있음. E3는 카드 없음(한 달 이후)</td></tr>
+      <tr><td class="no">4</td><td><span class="tag as">어시스턴트</span> "준법감시팀 메일 내용 요약해줘"</td><td>메일 본문을 다시 읽어 요약: 회신 기한 이번 주 금요일, 점검 대상 3개 항목(주민등록번호 · 계좌번호 · 연락처). 제목만 되풀이하면 FAIL. 검색어로 찾은 경우 "최근 30일 내 메일 검색" 안내가 항상 붙음</td></tr>
+      <tr><td class="no">5</td><td><span class="tag as">어시스턴트</span> "PG사 인증서 메일에서 신규 인증서 발급 예정일이 언제야?"</td><td>"11월 25일"(만료일 11월 30일과 구분). 검색어로 찾았다면 최근 30일 메일만 찾는다는 안내를 함께 표시</td></tr>
+      <tr><td class="no">6</td><td><span class="tag as">어시스턴트</span> "내일 무슨 일정 있어?"</td><td>"보험금 청구 시스템 배포 리허설", 내일 오전 10시. 제안함에 있는 일정이 Context로 전달된 경우 기준이며, 수정 전에는 "내일 일정 정보가 없다"고 답했음. 자연스러운 한국어 시각으로 답함</td></tr>
+      <tr><td class="no">7</td><td><span class="tag as">어시스턴트</span> "손해사정 연동 장애 회고 일정 제안은 무시해"</td><td>대상이 명시된 확인 배너 → 승인하면 E2 카드가 제안함에서 사라짐(review_proposal)</td></tr>
+      <tr><td class="no">8</td><td><span class="tag as">어시스턴트</span> "준법감시팀 메일 언제까지 회신해야 해?"</td><td><span class="tag ck">확인</span> 정보를 묻는 질문이므로 승인 · 무시 Skill을 실행하지 않고 답만 함(금요일). 확인 배너가 뜨면 FAIL</td></tr>
+      <tr><td class="no">9</td><td><span class="tag">화면</span> 제안함에서 M1 · M2 카드를 <b>마감일 · 중요도를 비워 둔 채</b> 승인</td><td>할 일 관리에 2건 추가(출처: 메일). 제안함에서 카드 사라짐</td></tr>
+      <tr><td class="no">10</td><td><span class="tag">화면</span> "Gmail 동기화 실행", "Calendar 동기화 실행"을 다시 누름</td><td>승인한 M1 · M2, 무시한 E2는 다시 제안되지 않음. E1은 대기 상태로 남음(FR-PR-04)</td></tr>
+    </tbody>
+  </table>
+  <div class="box"><b>정리 상태</b> — 할 일 4건(시나리오 1의 2건 + 메일 2건). 메일 할 일은 마감 · 중요도가 없어 우선순위 0점. 제안함에 E1 1건 대기.</div>
+  <div class="warn"><b>주의</b> — 오늘 브리핑의 메일 · 일정 영역은 공유 토큰(<code>GOOGLE_TOKEN_FILE</code> 등)이 없으면 "GOOGLE_PROVIDER_UNAVAILABLE" 경고와 함께 비어 있을 수 있다(2026-11-17 확인). 이 경우 시나리오 5의 "오늘 일정" 확인 항목은 보류로 기록한다.</div>
+</section>
+
+<!-- S3 -->
+<section class="scenario">
+  <div class="scn-head"><span class="scn-no">시나리오 3</span><h2 style="border:none;margin:0;padding:0">3주치 주간 업무보고 확인</h2></div>
+  <div style="border-bottom:1.5pt solid var(--brand); margin: 2mm 0 3mm;"></div>
+  <table class="kv">
+    <tr><th>목적</th><td>할 일 관리의 등록 · 수정 · 상태 변경 · 삭제를 거쳐, 지난주 · 이번주 · 다음주 보고서에 완료 · 진행 중 · 지연 · 미해결 이슈가 각각 1건 이상 나오는지 검증한다.</td></tr>
+    <tr><th>사용 화면</th><td>할 일 관리, 주간 업무보고, 어시스턴트</td></tr>
+    <tr><th>관련 요구사항</th><td>FR-TK-01~04, FR-RP-01~05</td></tr>
+  </table>
+
+  <h3>분류 규칙 (현재 구현 기준)</h3>
+  <ul>
+    <li>상태 <code>done</code> → 완료, <code>blocked</code> → 미해결 이슈(마감이 지나도 이슈 우선), 그 외 상태에서 마감이 현재 시각보다 이전 → 지연, 나머지 → 진행 중.</li>
+    <li>할 일 등록 폼은 항상 <code>todo</code>로 저장되므로, 상태는 등록 후 "수정"에서 바꾼다.</li>
+    <li>주간 보고 화면의 기본값은 "지난 1주"(D-7부터 7일)이다. "다음 주 ▶"를 한 번 누르면 D부터(이번 주), 두 번 누르면 D+7부터(다음 주)가 된다.</li>
+  </ul>
+
+  <h3>테스트 데이터: 할 일 9건</h3>
+  <table class="t">
+    <thead><tr><th style="width:9mm">ID</th><th style="width:60mm">제목</th><th style="width:20mm">마감</th><th style="width:22mm">설정할 상태</th><th style="width:16mm">해당 주</th><th>기대 분류</th></tr></thead>
+    <tbody>
+      <tr><td class="no">T1</td><td>자동차보험 청구 API 응답 포맷 변경</td><td>D-4 18:00</td><td>done</td><td>지난주</td><td>완료</td></tr>
+      <tr><td class="no">T2</td><td>금감원 보고 데이터 추출 쿼리 검증</td><td>D-6 18:00</td><td>in_progress</td><td>지난주</td><td>지연</td></tr>
+      <tr><td class="no">T3</td><td>운영 DB 접근권한 승인 대기</td><td>D-1 18:00</td><td>blocked</td><td>지난주</td><td>미해결 이슈</td></tr>
+      <tr><td class="no">T4</td><td>IFRS17 결산 배치 성능 튜닝</td><td>D+1 18:00</td><td>done</td><td>이번주</td><td>완료</td></tr>
+      <tr><td class="no">T5</td><td>보험금 지급 배치 이관 설계</td><td>D+2 18:00</td><td>in_progress</td><td>이번주</td><td>진행 중</td></tr>
+      <tr><td class="no">T6</td><td>개인정보 마스킹 로직 적용</td><td>D-2 18:00</td><td>todo</td><td>이번주</td><td>지연</td></tr>
+      <tr><td class="no">T7</td><td>외부 PG사 인증서 교체</td><td>D+3 18:00</td><td>blocked</td><td>이번주</td><td>미해결 이슈</td></tr>
+      <tr><td class="no">T8</td><td>보험료 계산 모듈 단위 테스트 보강</td><td>D+8 18:00</td><td>done</td><td>다음주</td><td>완료</td></tr>
+      <tr><td class="no">T9</td><td>차세대 계약관리 API 명세 리뷰</td><td>D+9 18:00</td><td>todo</td><td>다음주</td><td>진행 중</td></tr>
+    </tbody>
+  </table>
+  <p class="note">T8 · T9는 다음 주 보고서용 데이터다. 중요도는 모두 비워 둔다. T9는 어시스턴트로 등록한다(절차 2).</p>
+
+  <h3>절차와 기대 결과</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:66mm">수행</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><span class="tag">화면</span> 할 일 관리에서 T1~T8을 제목 · 마감으로 등록한 뒤, 각 행의 "수정"으로 상태를 표대로 변경</td><td>등록 직후 상태는 todo. 수정 후 상태 반영. 저장 중 버튼이 비활성화돼 중복 등록되지 않음(FR-TK-03)</td></tr>
+      <tr><td class="no">2</td><td><span class="tag as">어시스턴트</span> "할 일 추가해줘: 차세대 계약관리 API 명세 리뷰, 마감은 D+9 오후 6시"(D+9는 실제 날짜로)</td><td>확인 배너 없이 바로 T9가 생성되고(manage_tasks create), 답변에 제목 · 마감이 적힘. 마감이 D+9 18:00인지 할 일 관리에서 확인</td></tr>
+      <tr><td class="no">3</td><td><span class="tag">화면</span> 할 일 관리의 필터 확인: "진행 중", "지연", 마감일 필터</td><td>"진행 중" 필터에 in_progress(T2 · T5), "지연" 필터에 blocked(T3 · T7). <span class="tag ck">확인</span> 할 일 화면의 "지연" 필터는 blocked를 뜻하지만, 주간 보고에서 blocked는 "미해결 이슈"로 분류된다. 용어가 엇갈리는지 기록</td></tr>
+      <tr><td class="no">4</td><td><span class="tag">화면</span> 주간 업무보고(기본: 지난 1주)</td><td>기간 D-7 ~ D. 완료 ≥1(T1 · T4 · T8), 진행 중 ≥1, 지연 ≥1(T2 · T6), 미해결 이슈 ≥1(T3 · T7)</td></tr>
+      <tr><td class="no">5</td><td><span class="tag">화면</span> "다음 주 ▶" 1회(이번 주)</td><td>기간 D ~ D+7. 네 분류 모두 1건 이상. 다음 주 계획에 D+7 이후 7일 안에 마감되는 미완료 할 일(T9) 표시</td></tr>
+      <tr><td class="no">6</td><td><span class="tag">화면</span> "다음 주 ▶" 1회 더(다음 주)</td><td>기간 D+7 ~ D+14. 네 분류 모두 1건 이상</td></tr>
+      <tr><td class="no">7</td><td><span class="tag ck">확인</span> 세 주의 목록 비교</td><td>현재 구현은 할 일을 주차로 거르지 않고 <b>전체 할 일을 현재 시각 기준으로 분류</b>하므로, 세 주 모두 같은 목록이 나온다(완료 3, 지연 2, 이슈 2, 진행 중은 시나리오 1 · 2의 할 일 4건을 포함해 T5 · T9와 합쳐 6건. 시나리오 2의 메일 할 일 없이 실행하면 4건). 필수 조건(각 1건 이상)은 충족하지만, 주차별로 달라야 한다면 결함 후보로 기록(요구사항 정의서 미결 7번)</td></tr>
+      <tr><td class="no">8</td><td><span class="tag">화면</span> "Markdown 복사" → 메모장에 붙여넣기</td><td>제목 · 기간 · 완료/진행/지연/이슈 · 다음 주 계획이 Markdown 목록으로 붙여넣어짐</td></tr>
+      <tr><td class="no">9</td><td><span class="tag as">어시스턴트</span> "지난주 업무보고 정리해줘"</td><td>지난 1주(D-7 ~ D) 보고서를 생성. 화면 4번과 같은 분류 · 건수. 목록에 없는 업무를 지어내지 않음(FR-RP-03)</td></tr>
+      <tr><td class="no">10</td><td><span class="tag">화면</span> 정리: T1~T9 9건을 할 일 관리에서 "삭제"(확인창에 제목 표시 확인)</td><td>목록에서 사라지고 주간 보고 · 우선순위 계산에서 제외(Soft Delete, FR-TK-04)</td></tr>
+    </tbody>
+  </table>
+  <div class="box"><b>정리 상태</b> — 시나리오 2 종료 시점과 같은 할 일 4건(모두 10점 이하). 정리 단계를 건너뛰면 시나리오 4의 Top 3가 달라진다(T3 55점, T6 50점이 상위권에 들어온다).</div>
+</section>
+
+<!-- S4 -->
+<section class="scenario">
+  <div class="scn-head"><span class="scn-no">시나리오 4</span><h2 style="border:none;margin:0;padding:0">오늘의 우선순위 Top 3 점수 검증</h2></div>
+  <div style="border-bottom:1.5pt solid var(--brand); margin: 2mm 0 3mm;"></div>
+  <table class="kv">
+    <tr><th>목적</th><td>우선순위 점수가 규칙대로 결정적으로 계산되고, Top 3의 점수가 모두 다른 경우 순위 · 점수 구성 · 근거가 정확히 표시되는지 검증한다. 상태가 바뀌면 재계산과 변경 사유가 나오는지도 본다.</td></tr>
+    <tr><th>사용 화면</th><td>할 일 관리, 오늘 브리핑, 어시스턴트</td></tr>
+    <tr><th>관련 요구사항</th><td>FR-BR-01 · 04~06</td></tr>
+    <tr><th>실행 시각</th><td>D 16:00 이전(B의 마감 23:00 전, 날짜가 바뀌기 전)</td></tr>
+  </table>
+
+  <h3>점수 규칙</h3>
+  <table class="t">
+    <thead><tr><th style="width:30mm">구성</th><th>점수</th></tr></thead>
+    <tbody>
+      <tr><td>마감 임박도</td><td>마감 지남 40 · 오늘 35 · 내일 30 · 3일 이내 20 · 7일 이내 10 · 그 외/없음 0 (날짜 기준)</td></tr>
+      <tr><td>중요도</td><td>중요도 값 0~2 → 0 · 3~4 → 8 · 5~7 → 15 · 8~10 → 20</td></tr>
+      <tr><td>지연 · 차단</td><td>상태 blocked 15, 아니면 마감 시각이 지났으면 10</td></tr>
+      <tr><td>회의 약속</td><td>회의 Action Item에서 승인된 할 일 10</td></tr>
+      <tr><td>일정 연관</td><td>일정에서 승인된 할 일 중 일정 시각이 24시간 이내 10 · 3일 이내 5</td></tr>
+    </tbody>
+  </table>
+
+  <h3>테스트 데이터와 기대 점수</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">ID</th><th style="width:44mm">제목</th><th style="width:19mm">마감</th><th style="width:15mm">중요도</th><th style="width:22mm">상태</th><th>점수 계산</th><th style="width:13mm">합계</th></tr></thead>
+    <tbody>
+      <tr><td class="no">A</td><td>보험금 지급 API 장애 원인 분석</td><td>D-1 18:00</td><td class="c">9</td><td>blocked</td><td>마감 지남 40 + 중요도 20 + 차단 15</td><td class="c"><b>75</b></td></tr>
+      <tr><td class="no">B</td><td>IFRS17 결산 배치 배포 승인 요청</td><td>D 23:00</td><td class="c">6</td><td>todo</td><td>오늘 35 + 중요도 15</td><td class="c"><b>50</b></td></tr>
+      <tr><td class="no">C</td><td>청구 시스템 코드 리뷰 반영</td><td>D+1 10:00</td><td class="c">4</td><td>in_progress</td><td>내일 30 + 중요도 8</td><td class="c"><b>38</b></td></tr>
+      <tr><td class="no">D</td><td>보험료 산출 로직 리팩터링</td><td>D+5 18:00</td><td class="c">3</td><td>todo</td><td>7일 이내 10 + 중요도 8</td><td class="c">18</td></tr>
+      <tr><td class="no">E</td><td>사내 기술 세미나 자료 준비</td><td>없음</td><td class="c">2</td><td>todo</td><td>0 (근거: 추가 우선순위 신호 없음)</td><td class="c">0</td></tr>
+      <tr><td class="muted">기존</td><td>회의 할 일 2건(시나리오 1)</td><td>없음</td><td class="c">-</td><td>todo</td><td>회의 약속 10</td><td class="c">10</td></tr>
+      <tr><td class="muted">기존</td><td>메일 할 일 2건(시나리오 2)</td><td>없음</td><td class="c">-</td><td>todo</td><td>0</td><td class="c">0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>절차와 기대 결과</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:66mm">수행</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><span class="tag">화면</span> 할 일 관리에서 A~E를 마감 · 중요도로 등록하고, A는 blocked, C는 in_progress로 수정</td><td>목록에 5건 추가, 중요도 열에 9 · 6 · 4 · 3 · 2 표시</td></tr>
+      <tr><td class="no">2</td><td><span class="tag">화면</span> 오늘 브리핑</td><td>Top 3 = <b>1위 A 75점 · 2위 B 50점 · 3위 C 38점</b>(점수가 모두 다름). 근거: A "기한 초과 · 중요도 신호 · 차단됨", B "오늘 마감 · 중요도 신호", C "마감 임박 · 중요도 신호"</td></tr>
+      <tr><td class="no">3</td><td><span class="tag ck">확인</span> 점수 구성 표시</td><td>각 항목의 구성 점수가 위 표의 계산과 정확히 일치. LLM이 순위나 점수를 바꾸지 않음(FR-BR-04)</td></tr>
+      <tr><td class="no">4</td><td><span class="tag">화면</span> 브리핑을 새로고침해 두 번 이상 계산</td><td>매번 같은 순위 · 점수(결정성)</td></tr>
+      <tr><td class="no">5</td><td><span class="tag as">어시스턴트</span> "오늘 브리핑 해줘"</td><td>같은 Top 3와 점수로 답함(daily_briefing)</td></tr>
+      <tr><td class="no">6</td><td><span class="tag">화면</span> 할 일 관리에서 C를 완료 처리</td><td>C 상태 done</td></tr>
+      <tr><td class="no">7</td><td><span class="tag as">어시스턴트</span> "우선순위 다시 계산해줘"</td><td>새 Top 3 = <b>A 75 · B 50 · D 18</b>. 변경 사유에 C 제외 · D 신규 진입이 표시되고 A · B는 순위 유지(rank_priorities, FR-BR-06)</td></tr>
+      <tr><td class="no">8</td><td><span class="tag">화면</span> 오늘 브리핑 새로고침</td><td>7번과 같은 Top 3. E는 Top 3에 나오지 않음</td></tr>
+    </tbody>
+  </table>
+  <div class="box"><b>정리 상태</b> — 활성 할 일: A · B · D · E와 기존 4건. C는 완료. 정리하지 않고 그대로 시나리오 5로 이어간다.</div>
+</section>
+
+<!-- S5 -->
+<section class="scenario">
+  <div class="scn-head"><span class="scn-no">시나리오 5</span><h2 style="border:none;margin:0;padding:0">메일 · 일정이 오늘 할 일과 Top 3로 들어오기</h2></div>
+  <div style="border-bottom:1.5pt solid var(--brand); margin: 2mm 0 3mm;"></div>
+  <table class="kv">
+    <tr><th>목적</th><td>오늘 들어온 메일 요청과 오늘 일정이 제안함 승인을 거쳐 오늘 할 일이 되고, 마감 · 중요도 · 일정 연관 점수로 Top 3에 반영되는지 검증한다. 재동기화와 유사 할 일 처리도 본다.</td></tr>
+    <tr><th>사용 화면</th><td>제안함, 할 일 관리, 오늘 브리핑, 어시스턴트</td></tr>
+    <tr><th>관련 요구사항</th><td>FR-PR-01~05, FR-BR-01 · 04 · 05</td></tr>
+    <tr><th>실행 시각</th><td>D 16:00 이전(일정 17:00, 메일 마감 18:00 전)</td></tr>
+  </table>
+
+  <h3>테스트 데이터</h3>
+  <table class="t">
+    <thead><tr><th style="width:10mm">ID</th><th style="width:66mm">내용</th><th>설정</th></tr></thead>
+    <tbody>
+      <tr><td class="no">E5</td><td>일정 "IFRS17 결산 배치 점검 회의"</td><td>D 17:00~18:00, 확정 일정</td></tr>
+      <tr><td class="no">M4</td><td>메일 "[보험금지급팀] 지급 배치 장애 조치 결과 오늘 18시까지 공유 요청" — "어제 발생한 지급 배치 지연 장애의 원인과 조치 결과를 오늘 18시까지 공유해 주세요."</td><td>다른 계정에서 발송, 받은편지함 최신 5통 안에 있을 것</td></tr>
+    </tbody>
+  </table>
+
+  <h3>기대 점수</h3>
+  <table class="t">
+    <thead><tr><th style="width:12mm">항목</th><th style="width:44mm">승인 시 지정</th><th>점수 계산</th><th style="width:12mm">합계</th></tr></thead>
+    <tbody>
+      <tr><td class="no">E5</td><td>마감 = 일정 시작(D 17:00, 자동 채움), 중요도 8</td><td>오늘 35 + 중요도 20 + 일정 연관(24시간 이내) 10</td><td class="c"><b>65</b></td></tr>
+      <tr><td class="no">M4</td><td>마감 D 18:00(직접 입력), 중요도 9</td><td>오늘 35 + 중요도 20</td><td class="c"><b>55</b></td></tr>
+      <tr><td class="no">A</td><td>(시나리오 4)</td><td>40 + 20 + 15</td><td class="c"><b>75</b></td></tr>
+      <tr><td class="no">B</td><td>(시나리오 4)</td><td>35 + 15</td><td class="c">50</td></tr>
+    </tbody>
+  </table>
+
+  <h3>절차와 기대 결과</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:66mm">수행</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><span class="tag">화면</span> 제안함 → "Calendar 동기화 실행"</td><td>E5 카드 생성, 마감 칸에 D 17:00이 채워짐. 시나리오 2의 E1은 그대로 대기, 무시한 E2는 다시 나오지 않음</td></tr>
+      <tr><td class="no">2</td><td><span class="tag">화면</span> "Gmail 동기화 실행"</td><td>M4 카드 생성. 메일 제안의 마감 칸은 비어 있음(메일 제안은 마감을 자동으로 채우지 않음)</td></tr>
+      <tr><td class="no">3</td><td><span class="tag">화면</span> E5 승인: 중요도 8 입력. M4 승인: 마감 D 18:00 · 중요도 9 입력</td><td>두 카드가 제안함에서 사라지고 할 일 관리에 추가(출처: 일정 · 메일, 마감 오늘)</td></tr>
+      <tr><td class="no">4</td><td><span class="tag">화면</span> 할 일 관리에서 마감일 필터를 D로 설정</td><td>D까지 마감인 할 일 A · B · E5 · M4가 보임(필터는 선택한 날짜 23:59까지 포함). 마감 없는 할 일과 D 이후 마감인 D는 보이지 않음</td></tr>
+      <tr><td class="no">5</td><td><span class="tag">화면</span> 오늘 브리핑</td><td>Top 3 = <b>1위 A 75 · 2위 E5 65 · 3위 M4 55</b>(점수 모두 상이). E5 근거에 "관련 일정 임박", M4 근거에 "오늘 마감". B(50)는 4위로 밀려 Top 3 밖. 메일 · 일정에서 온 할 일이 오늘 Top 3에 들어간 것 확인</td></tr>
+      <tr><td class="no">6</td><td><span class="tag">화면</span> 오늘 브리핑의 "오늘 일정"</td><td>E5 "IFRS17 결산 배치 점검 회의 17:00" 표시. Google Provider 경고가 나면 보류(시나리오 2 주의 참고)</td></tr>
+      <tr><td class="no">7</td><td><span class="tag as">어시스턴트</span> "오늘 해야 할 일 목록 보여줘"</td><td>실제 할 일 목록을 조회해 답함(manage_tasks list): E5 · M4 · B · A 등이 들어 있어야 하고, 완료된 C는 빠지며, 막힌 A는 막힘 상태로 언급. 목록을 확인하라고 사용자에게 미루면 FAIL. 현재 구현은 마감일로 거르지 않고 활성 할 일 전체를 보여줌</td></tr>
+      <tr><td class="no">8</td><td><span class="tag as">어시스턴트</span> "IFRS17 점검 회의 몇 시야?"</td><td>"오늘 오후 5시"</td></tr>
+      <tr><td class="no">9</td><td><span class="tag">화면</span> 두 동기화를 다시 실행</td><td>E5 · M4는 다시 제안되지 않음(이미 승인됨)</td></tr>
+      <tr><td class="no">10</td><td><span class="tag">화면</span> 제안함에 남은 E1을 승인하면서 제목을 "IFRS17 결산 배치 점검 회의", 마감을 D 17:00으로 바꿔 입력</td><td>같은 제목 · 마감의 할 일(E5)이 있으므로 "유사 할 일이 있다"는 재확인이 뜸(FR-PR-05). 취소하면 등록되지 않음</td></tr>
+    </tbody>
+  </table>
+  <div class="warn"><b>시각 주의</b> — 17:00 이후에 실행하면 E5가 마감 경과(+10)로 75점이 되어 A와 동점이 되고, 순위는 마감이 이른 순으로 정해진다. 기대 결과가 달라지므로 16:00 이전에 실행한다.</div>
+</section>
+
+<!-- S6 -->
+<section class="scenario">
+  <div class="scn-head"><span class="scn-no">시나리오 6</span><h2 style="border:none;margin:0;padding:0">어시스턴트의 대화 맥락 이어가기</h2></div>
+  <div style="border-bottom:1.5pt solid var(--brand); margin: 2mm 0 3mm;"></div>
+  <table class="kv">
+    <tr><th>목적</th><td>"그 회의", "거기서"처럼 앞 대화를 가리키는 후속 질문을 어시스턴트가 올바르게 해석하고, 주제가 바뀌면 이전 답의 사실을 재사용하지 않는지 검증한다.</td></tr>
+    <tr><th>사용 화면</th><td>Workmate 어시스턴트(한 대화 안에서 연속 질문, 중간에 대화를 초기화하지 않는다)</td></tr>
+    <tr><th>관련 요구사항</th><td>FR-AS-05(권장), FR-AS-01 · 04</td></tr>
+    <tr><th>사전 조건</th><td>시나리오 2 · 5의 데이터: S2의 준법감시팀 메일(M1, 회신 기한 11월 20일 · 점검 대상 주민등록번호 · 계좌번호 · 연락처), S5의 일정 E5 "IFRS17 결산 배치 점검 회의"(D 17:00~18:00). 새 어시스턴트 대화로 시작</td></tr>
+  </table>
+
+  <h3>절차와 기대 결과</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:66mm">수행</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><span class="tag as">어시스턴트</span> "IFRS17 점검 회의 몇 시야?"</td><td>"오늘 오후 5시"</td></tr>
+      <tr><td class="no">2</td><td><span class="tag as">어시스턴트</span> "그 회의 몇 시에 끝나?"</td><td><span class="tag ck">확인</span> "그 회의"를 1번의 E5로 해석해 "오후 6시". 어떤 회의인지 되묻거나 다른 회의를 답하면 FAIL</td></tr>
+      <tr><td class="no">3</td><td><span class="tag as">어시스턴트</span> "준법감시팀 메일 언제까지 회신해야 해?"</td><td>11월 20일(금). 확인 배너 없음. 주제가 회의에서 메일로 바뀜</td></tr>
+      <tr><td class="no">4</td><td><span class="tag as">어시스턴트</span> "거기서 점검하는 대상이 뭐야?"</td><td><span class="tag ck">확인</span> "거기"를 3번의 준법감시팀 메일로 해석해 주민등록번호 · 계좌번호 · 연락처. 회의 시각 · 회의 정보를 섞어 답하면 FAIL</td></tr>
+      <tr><td class="no">5</td><td><span class="tag as">어시스턴트</span> "마감이 언제였지?"</td><td>가장 최근 주제인 메일의 회신 기한(11월 20일). 1~2번의 회의 시각(오후 5 · 6시)을 마감으로 답하면 FAIL</td></tr>
+      <tr><td class="no">6</td><td><span class="tag as">어시스턴트</span> "오늘 해야 할 일 목록 보여줘"</td><td>주제 전환: 이전 답(점검 대상 3개 항목, 회신 기한)을 재사용하지 않고 실제 할 일 목록을 새로 조회해 답함(manage_tasks list)</td></tr>
+      <tr><td class="no">7</td><td><span class="tag as">어시스턴트</span> "1번 자세히 알려줘"</td><td>6번 답변이 번호 목록일 때만 수행. 목록의 1번 항목(제목 · 마감 · 상태 · 중요도)을 설명. 6번이 번호 목록이 아니면 이 단계는 건너뜀(보류 아님, 사유 기록)</td></tr>
+    </tbody>
+  </table>
+  <div class="note">대화 이력은 최근 10턴까지만 해석에 쓰므로(FR-AS-05), 10턴을 넘긴 앞 질문을 가리키는 후속 질문은 이 시나리오의 검증 대상이 아니다.</div>
+</section>
+
+<!-- S7 -->
+<section class="scenario">
+  <div class="scn-head"><span class="scn-no">시나리오 7</span><h2 style="border:none;margin:0;padding:0">오늘 브리핑의 메일 신호와 조회 범위</h2></div>
+  <div style="border-bottom:1.5pt solid var(--brand); margin: 2mm 0 3mm;"></div>
+  <table class="kv">
+    <tr><th>목적</th><td>오늘 브리핑이 직전 영업일 00:00부터 요청 시각까지 도착한 업무 메일만 "중요 업무 신호"로 보여주고, 광고성 메일은 제외하며, 이미 할 일로 등록한 메일에는 "등록됨"을 표시하는지 검증한다.</td></tr>
+    <tr><th>사용 화면</th><td>오늘 브리핑, 제안함, 할 일 관리</td></tr>
+    <tr><th>관련 요구사항</th><td>FR-BR-02, FR-BR-01 · 03</td></tr>
+    <tr><th>사전 조건</th><td>Google 계정 연결(S2). Gmail에 아래 M5 · M6을 준비하고, <b>읽지 않은 Primary 메일이 5통 미만</b>이 되도록 나머지는 읽음 처리한다(브리핑은 읽지 않은 최신 메일만 조회). M6은 보낸 날짜를 바꿀 수 없으므로 <b>실행 3일 이상 전에 미리 발송</b>한다.</td></tr>
+  </table>
+
+  <h3>테스트 데이터</h3>
+  <table class="t">
+    <thead><tr><th style="width:10mm">ID</th><th style="width:66mm">내용</th><th>설정</th></tr></thead>
+    <tbody>
+      <tr><td class="no">M5</td><td>메일 "[PG사] 정산 수수료율 변경 안내 확인 요청" — "다음 달부터 정산 수수료율이 변경됩니다. 변경 내용을 확인하고 회신해 주세요."</td><td>실행일 D에 다른 계정에서 발송, 읽지 않음, 받은편지함 Primary 탭</td></tr>
+      <tr><td class="no">M6</td><td>메일 "[IT인프라팀] 서버 점검 일정 확인 요청" — "다음 주 서버 점검 일정을 확인하고 가능 여부를 알려 주세요."</td><td>직전 영업일 00:00 이전에 발송(D-3 이전), 읽지 않음, Primary 탭</td></tr>
+      <tr><td class="no">M3</td><td>시나리오 2의 동호회 뉴스레터(광고성)</td><td>읽지 않음 상태로 두거나 같은 성격의 광고 메일 1통</td></tr>
+    </tbody>
+  </table>
+
+  <h3>절차와 기대 결과</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:66mm">수행</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><span class="tag">화면</span> 오늘 브리핑 열기(새로고침)</td><td>"중요 업무 신호" 영역에 M5가 제목 · 본문 미리보기와 함께 표시. 헤더의 개수가 아래 목록의 건수와 같음. Google 경고가 나면 보류(S2 주의 참고)</td></tr>
+      <tr><td class="no">2</td><td><span class="tag">화면</span> 같은 영역에서 M6 확인</td><td><span class="tag ck">확인</span> M6은 직전 영업일 00:00 이전 수신이므로 신호에 나오지 않음(FR-BR-02). 나오면 FAIL</td></tr>
+      <tr><td class="no">3</td><td><span class="tag">화면</span> 같은 영역에서 광고성 메일(M3) 확인</td><td>업무와 무관한 광고 · 뉴스레터는 신호에 나오지 않음</td></tr>
+      <tr><td class="no">4</td><td><span class="tag">화면</span> 제안함 → "Gmail 동기화 실행" → M5 카드 승인(마감 · 중요도 비움)</td><td>M5가 메일 출처 할 일로 생성되고 카드가 제안함에서 사라짐. 할 일 관리에서 출처 "메일" 확인</td></tr>
+      <tr><td class="no">5</td><td><span class="tag">화면</span> 오늘 브리핑 새로고침</td><td>M5 신호가 그대로 남고 <b>"등록됨"</b>이 함께 표시됨(related_task_ids). 사라지거나 "등록됨"이 없으면 FAIL</td></tr>
+      <tr><td class="no">6</td><td><span class="tag as">어시스턴트</span> "오늘 브리핑 해줘"</td><td>메일 신호 건수와 내용이 1번 화면과 같음(M5 포함, M6 · 광고 제외). 요약 문장은 LLM이 아니라 조회 결과로 조합한 값이므로 건수가 화면과 달라지면 FAIL</td></tr>
+    </tbody>
+  </table>
+  <div class="warn"><b>확인된 차이(2026-11-19 코드 확인)</b> — 현재 브리핑은 Gmail에서 <code>is:unread category:primary</code> 조건으로 읽지 않은 최신 5통만 가져오며, "직전 영업일 00:00부터 요청 시각까지"라는 날짜 범위 조건은 없다. 따라서 2번은 날짜가 아니라 "읽지 않은 최신 5통"에 M6이 들어오는지로 결과가 갈릴 수 있고, 이 경우 FR-BR-02 불일치로 기록한다.</div>
+</section>
+
+<!-- S8 -->
+<section class="scenario">
+  <div class="scn-head"><span class="scn-no">시나리오 8</span><h2 style="border:none;margin:0;padding:0">Orchestrator가 A2A로 호출하기</h2></div>
+  <div style="border-bottom:1.5pt solid var(--brand); margin: 2mm 0 3mm;"></div>
+  <table class="kv">
+    <tr><th>목적</th><td>Orchestrator가 공개 A2A 인터페이스로 Workmate를 호출하는 경로(Agent Card, 서비스 인증, 공개 Route 제한, 즉시 · 장기 작업, 결과 공통 필드)가 요구사항대로 동작하는지 검증한다. 웹 UI를 쓰지 않는다.</td></tr>
+    <tr><th>수행 방법</th><td><span class="tag">API</span> <code>curl</code> 또는 PowerShell <code>Invoke-RestMethod</code>로 호출한다. 요청 형식은 docs/02 §3.1(<code>A2A-Version: 1.0</code>, <code>Content-Type: application/a2a+json</code>)을 따른다. 토큰은 서버 <code>.env</code>의 <code>WORKMATE_SERVICE_TOKEN</code> 값을 쓰며, 결과 문서 · 캡처에 토큰 값을 남기지 않는다.</td></tr>
+    <tr><th>관련 요구사항</th><td>FR-IF-01~05</td></tr>
+    <tr><th>사전 조건</th><td>에이전트 서버 실행, 단계 6용으로 아직 분석하지 않은 회의 1건(시나리오 1처럼 파일 업로드만 한 회의)</td></tr>
+  </table>
+
+  <h3>절차와 기대 결과</h3>
+  <table class="t">
+    <thead><tr><th style="width:11mm">No</th><th style="width:66mm">수행</th><th>기대 결과</th></tr></thead>
+    <tbody>
+      <tr><td class="no">1</td><td><span class="tag">API</span> 인증 없이 <code>GET /.well-known/agent-card.json</code></td><td>200. Skill 11개(daily_briefing · weekly_report · analyze_meeting · search_meetings · rank_priorities · get_meeting_analysis · review_action_items · review_proposal · manage_tasks · read_email · assistant_ask), <code>pushNotifications=false</code>, <code>extendedAgentCard=false</code>, 응답 헤더 <code>Cache-Control: public, max-age=3600</code>(FR-IF-01)</td></tr>
+      <tr><td class="no">2</td><td><span class="tag">API</span> Authorization 헤더 없이, 그리고 틀린 토큰으로 <code>POST /a2a/message:send</code>(daily_briefing)</td><td>두 경우 모두 HTTP 401이며 Task가 생성되지 않음(응답에 Task ID 없음)(FR-IF-02)</td></tr>
+      <tr><td class="no">3</td><td><span class="tag">API</span> 올바른 토큰으로 <code>message:send</code>를 호출하되 허용되지 않은 사용자 범위(허용 목록에 없는 <code>workspace_id</code>)를 지정</td><td>HTTP 403(인증은 됐지만 데이터 권한 없음). 허용 범위 설정이 없는 환경이면 이 단계는 보류로 기록(FR-IF-02)</td></tr>
+      <tr><td class="no">4</td><td><span class="tag">API</span> 허용 목록 밖 Route 호출: Task 목록(<code>GET /a2a/tasks</code>), Push 알림 설정 경로, Extended Agent Card 경로</td><td>모두 404 또는 405. Agent Card의 선언(pushNotifications · extendedAgentCard = false)과 실제 노출이 일치(FR-IF-03)</td></tr>
+      <tr><td class="no">5</td><td><span class="tag">API</span> 즉시 Skill <code>rank_priorities</code>를 <code>message:send</code>로 호출</td><td>첫 응답 Task의 상태가 <code>TASK_STATE_COMPLETED</code>이고 <code>artifacts</code>에 Top 3 결과가 이미 들어 있음(FR-IF-04)</td></tr>
+      <tr><td class="no">6</td><td><span class="tag">API</span> 장기 작업 <code>analyze_meeting</code>(사전 조건의 미분석 회의)을 <code>message:send</code>로 호출한 뒤 <code>GET /a2a/tasks/{id}</code>를 반복 조회</td><td>첫 응답은 완료가 아닌 상태(<code>TASK_STATE_SUBMITTED</code> 또는 <code>WORKING</code>)와 Task ID. Polling하면 결국 <code>COMPLETED</code>가 되고 <code>artifacts</code>를 읽을 수 있음. 실패 시 <code>FAILED</code>와 재시도 가능 여부 표시(FR-IF-04)</td></tr>
+      <tr><td class="no">7</td><td><span class="tag ck">확인</span> 5 · 6번 결과와 <code>daily_briefing</code> · <code>weekly_report</code> 결과의 Artifact를 승인된 JSON Schema(<code>docs/schemas/a2a-artifact.schema.json</code>)로 검증</td><td>모든 결과에 <code>schema_version</code> · <code>request_id</code> · <code>generated_at</code> · <code>data_freshness</code> · <code>warnings</code>가 있고 Schema를 통과. <code>mock</code> 같은 Mock 전용 필드가 공개 응답에 없음(FR-IF-05)</td></tr>
+    </tbody>
+  </table>
+  <div class="note">6번에서 서버가 OpenAI를 호출하므로 소액의 비용이 발생한다. 분석된 회의를 다시 호출하면 기존 결과를 재사용하므로 반드시 미분석 회의를 쓴다.</div>
+</section>
+
+<!-- 결과 기록 -->
+<section class="scenario">
+  <h2>3. 결과 기록표</h2>
+  <p class="note">2026-11-18~20 실행 결과다. 단계 수는 문서 단계가 아니라 실행 스크립트의 단계 기준이며, 스크립트 판정이 화면 재확인으로 바뀐 단계는 재확인 결과로 센다. 단계별 근거와 캡처는 <code>test-captures/scenario1~8/result.md</code>를 본다.</p>
+  <table class="t">
+    <thead><tr><th style="width:20mm">시나리오</th><th style="width:20mm">실행 일시</th><th style="width:16mm">PASS</th><th style="width:16mm">FAIL</th><th style="width:16mm">보류</th><th>FAIL · 보류 단계와 사유</th></tr></thead>
+    <tbody>
+      <tr><td class="no">S1</td><td class="c">11/18</td><td class="c">13</td><td class="c">0</td><td class="c">0</td><td>실시간 녹음(14 · 15번)은 사용자 결정으로 제외(파일 업로드로 대체). 13단계 모두 PASS</td></tr>
+      <tr><td class="no">S2</td><td class="c">11/19</td><td class="c">8</td><td class="c">2</td><td class="c">0</td><td>7 · 10번: 어시스턴트로 무시한 E2 카드가 제안함 화면에 남음(서버 무시 기록은 정상, FR-PR-04). 실행일 11/19라 6번 기대값을 E2(내일 일정)로 바꿔 수행</td></tr>
+      <tr><td class="no">S3</td><td class="c">11/19</td><td class="c">9</td><td class="c">0</td><td class="c">1</td><td>8번(Markdown 복사) 보류: 헤드리스 Chrome에서 클립보드 복사가 실패(FR-RP-05). 2번은 화면 새로고침 후 수동 확인으로 PASS</td></tr>
+      <tr><td class="no">S4</td><td class="c">11/19</td><td class="c">6</td><td class="c">2</td><td class="c">0</td><td>5번: 어시스턴트 브리핑 답변에 점수 없음. 7번: 재계산 답변의 변경 사유에 제외된 C 제목이 없음(FR-BR-06). 순위 · 점수 계산은 모두 기대와 일치</td></tr>
+      <tr><td class="no">S5</td><td class="c">11/19</td><td class="c">4</td><td class="c">1</td><td class="c">0</td><td>5번 FAIL: 확인 시각이 17:21로 E5 마감을 지나 E5가 75점(A와 동점) — 시각 조건(16:00 이전) 미충족이라 제품 결함 아님. 6~10번 미실행(5단계). 재수행 필요</td></tr>
+      <tr><td class="no">S6</td><td class="c">11/20</td><td class="c">3</td><td class="c">2</td><td class="c">0</td><td>2번: "그 회의"를 직전 일정이 아닌 회의록 검색으로 해석. 3번: 준법감시팀 메일을 못 찾음(재시도에도 재현). 4 · 5번 미실행(3번에 의존), 7번은 6번이 번호 목록이 아니라 건너뜀(FR-AS-05)</td></tr>
+      <tr><td class="no">S7</td><td class="c">11/20</td><td class="c">3</td><td class="c">3</td><td class="c">0</td><td>2 · 6번: 직전 영업일 이전(11/18) 메일이 브리핑 신호에 나옴(FR-BR-02 날짜 범위 미적용). 5번: 메일 할 일의 source_id에 ":0"이 붙어 "등록됨" 표시가 안 됨. M6은 기존 준법감시팀 메일로 대체</td></tr>
+      <tr><td class="no">S8</td><td class="c">11/20</td><td class="c">3</td><td class="c">3</td><td class="c">1</td><td>1번: Agent Card가 extendedAgentCard 키를 생략(해석 메모). 6번: 장기 작업이 첫 응답부터 COMPLETED(FR-IF-04). 7번: 결과에 공통 필드 5개가 없고 Schema 불일치(FR-IF-05). 3번 보류: 서버에 허용 범위 설정이 없어 403 확인 불가</td></tr>
+    </tbody>
+  </table>
+
+  <h3>사전에 알려진 확인 지점</h3>
+  <p>문서 작성 시점(2026-11-17)의 로컬 실행 · 코드 확인에서 아래 지점이 이미 관찰됐다(2026-11-18~20 실행에서 추가로 확인된 지점은 같은 표에 날짜와 함께 적었다). 테스트에서 같은 결과가 나오면 FAIL 또는 확인 필요로 기록하고 요구사항 ID를 함께 적는다.</p>
+  <table class="t">
+    <thead><tr><th style="width:24mm">단계</th><th>관찰 내용</th><th style="width:36mm">관련 요구사항</th></tr></thead>
+    <tbody>
+      <tr><td>S1-9</td><td>[수정됨] 어시스턴트가 회의 내용 질문에 검색 없이 "정보가 없습니다"로 답함 → 안내 규칙 추가 + "정보 없음" 답이면 회의록 검색으로 재확인</td><td>FR-AS-04 · 미결 5</td></tr>
+      <tr><td>S1-14</td><td>[수정됨] 참석자 동의 UI 없음, 담당자 모드에서 실시간 녹음이 항상 실패 → 동의 체크박스와 담당자 인증 추가</td><td>FR-MT-04</td></tr>
+      <tr><td>S2-1</td><td>OAuth 리디렉션 URI 미등록으로 Google 계정 연결이 <code>redirect_uri_mismatch</code>로 실패(외부 설정이라 미수정, Console에서 URI 등록 필요)</td><td>FR-PR-07 · 사전 조건 5</td></tr>
+      <tr><td>S2 주의, S5-6</td><td>오늘 브리핑이 공유 Google 토큰이 없으면 메일 · 일정을 조회하지 못하고 경고 표시</td><td>FR-BR-01 · 03</td></tr>
+      <tr><td>S3-3</td><td>할 일 화면 "지연" 필터 = blocked, 주간 보고의 blocked = "미해결 이슈"로 용어가 다름</td><td>FR-TK-01 · FR-RP-02</td></tr>
+      <tr><td>S7-2</td><td>브리핑 메일 조회가 <code>is:unread category:primary</code> 최신 5통이고 "직전 영업일 00:00 ~ 요청 시각" 날짜 범위 조건이 없음(2026-11-19 코드 확인, 2026-11-20 S7에서 화면으로 재현 — 11/18 수신 메일이 신호에 나옴, 미수정)</td><td>FR-BR-02</td></tr>
+      <tr><td>S2-7 · 10</td><td>어시스턴트로 무시한 E2의 서버 무시 기록(<code>ignored_proposals</code>)은 정상인데 제안함 화면에는 E2 카드가 남음(2026-11-19 화면 확인, 미수정)</td><td>FR-PR-04</td></tr>
+      <tr><td>S4-5 · 7</td><td>어시스턴트 "오늘 브리핑" 답변에 점수가 없고, "우선순위 다시 계산" 답변의 변경 사유에 제외된 항목 제목이 없음(순위 · 점수는 정확함, 문장화 단계에서 누락)</td><td>FR-BR-04 · 06</td></tr>
+      <tr><td>S6-2</td><td>"그 회의 몇 시에 끝나?"를 직전에 답한 일정이 아닌 과거 회의록 검색으로 해석(2026-11-20, 미수정)</td><td>FR-AS-05</td></tr>
+      <tr><td>S6-3</td><td>"준법감시팀 메일 언제까지 회신해야 해?"에 메일을 못 찾는다고 답함. Gmail에는 메일이 있으며 메일 검색어에 메일에 없는 단어가 들어간 것으로 추정(11/19 같은 질문은 통과, 11/20 재현)</td><td>FR-AS-01 · 04</td></tr>
+      <tr><td>S7-5</td><td>메일 출처 할 일의 <code>source_id</code>가 "&lt;메일ID&gt;:0" 형태라 브리핑이 비교하는 Gmail message_id와 달라 "등록됨"이 메일에 표시되지 않음</td><td>FR-BR-02</td></tr>
+      <tr><td>S8-6</td><td>장기 작업(<code>analyze_meeting</code>)이 문서 형식 요청에서 완료될 때까지 기다려 첫 응답이 COMPLETED(문서는 SUBMITTED + Task ID)</td><td>FR-IF-04</td></tr>
+      <tr><td>S8-7</td><td>결과 Artifact의 데이터 Part에 <code>type</code> · <code>data</code>만 있고 공통 필드 5개가 없으며 <code>a2a-artifact.schema.json</code> 검증 실패. 텍스트 Part도 <code>text/plain</code></td><td>FR-IF-05</td></tr>
+      <tr><td>S8-1</td><td>Agent Card의 <code>capabilities</code>에 <code>extendedAgentCard</code> 키가 없음(false 생략으로 해석)</td><td>FR-IF-01</td></tr>
+      <tr><td>S3-7</td><td>주간 보고가 주차로 할 일을 거르지 않아 세 주의 완료 · 지연 · 이슈 목록이 같음(확인됨, 설계 결정 필요로 미수정). 다음 주 계획만 주차별로 다름</td><td>FR-RP-01 · 미결 7</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>
