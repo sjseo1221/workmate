@@ -1,0 +1,157 @@
+{
+ "results": [
+  {
+   "step": "STEP01 Agent Card",
+   "verdict": "FAIL",
+   "detail": "extendedAgentCard=None",
+   "captures": []
+  },
+  {
+   "step": "STEP01 (수동 확인)",
+   "verdict": "FAIL 유지(해석 메모)",
+   "detail": "Skill 11개·200·Cache-Control(public, max-age=3600)·pushNotifications=false는 일치. capabilities에 extendedAgentCard 키가 없음(현재 {streaming:true, pushNotifications:false}). 키 없음=미지원(기본값 false)으로 해석하나 규격 직접 확인은 하지 않음. 실제 Route 노출은 STEP04에서 확인",
+   "captures": []
+  },
+  {
+   "step": "STEP02 서비스 인증 401 (재개 후 결과)",
+   "verdict": "PASS",
+   "detail": "Authorization 없음 → 401, 틀린 토큰 → 401, Task 미생성",
+   "captures": []
+  },
+  {
+   "step": "STEP03 권한 없음 403",
+   "verdict": "보류",
+   "detail": "허용 범위 설정이 없는 환경으로 보임: 허용되지 않은 workspace_id 호출이 HTTP 200(403 기대). FR-IF-02의 403은 확인 못 함 | {\"task\":{\"id\":\"57b21711-a938-499b-bbf7-10d812e80fa8\",\"contextId\":\"58225987-7083-44e9-beda-d01df2a0126c\",\"status\":{\"state",
+   "captures": []
+  },
+  {
+   "step": "STEP04 Route 공개 제한",
+   "verdict": "PASS",
+   "detail": "허용 목록 밖 Route 모두 404/405: GET /a2a/tasks → 404, GET /a2a/extendedAgentCard → 404, GET /a2a/card → 404, POST /a2a/tasks/does-not-exist/pushNotificationConfigs → 404, GET /a2a/tasks/does-not-exist/pushNotificationConfigs → 404",
+   "captures": []
+  },
+  {
+   "step": "STEP05 즉시 Skill",
+   "verdict": "PASS",
+   "detail": "첫 응답에 완료 Task와 Artifact(Top 0건)가 함께 옴",
+   "captures": []
+  },
+  {
+   "step": "STEP06 장기 작업 Polling",
+   "verdict": "FAIL",
+   "detail": "장기 작업인데 첫 응답이 이미 완료 상태(TASK_STATE_COMPLETED) — 이미 분석된 회의를 재사용했을 수 있음",
+   "captures": []
+  },
+  {
+   "step": "STEP06 (수동 확인·원인)",
+   "verdict": "FAIL 유지",
+   "detail": "문서 요청 형식(returnImmediately 없음)으로 analyze_meeting을 호출하면 서버가 분석 완료까지 기다렸다가 첫 응답을 TASK_STATE_COMPLETED로 반환(회의 has_analysis=True 확인, 재사용 아님). 문서 4.2의 \"최초 응답 SUBMITTED\"와 다름. 옵션 지정 시 즉시 응답 여부는 미확인",
+   "captures": []
+  },
+  {
+   "step": "STEP07 결과 공통 필드 (재개 후 결과)",
+   "verdict": "FAIL",
+   "detail": "rank: 공통 필드 없음 ['schema_version', 'request_id', 'generated_at', 'data_freshness', 'warnings']; daily_briefing: 공통 필드 없음 ['schema_version', 'request_id', 'generated_at', 'data_freshness', 'warnings']; weekly_report: 공통 필드 없음 ['schema_version', 'request_id', 'generated_at', 'data_freshness', 'warnings']; rank: Schema 검증 실패 Additional properties are not allowed ('data', 'type' were unexpected); daily_briefing: Schema 검증 실패 Additional properties are not allowed ('data', 'type' were unexpected); weekly_report: Schema 검증 실패 Additional properties are not allowed ('data', 'type' were unexpected)",
+   "captures": []
+  }
+ ],
+ "notes": [
+  "STEP01: Agent Card가 extendedAgentCard=false를 명시하지 않음(키 생략). 요구사항 표현과 다른 점은 제품 결함 후보(저중요도)로 남기지 않고 해석 메모로만 기록",
+  "STEP06: 장기 작업(analyze_meeting)이 문서 형식 요청에서 동기 완료됨 — 제품 결함 후보(문서 4.2·FR-IF-04와 불일치). returnImmediately 옵션 재시도는 하지 않음",
+  "STEP05: Artifact 데이터 Part의 키가 type·data뿐이라 스크립트의 Top N 표시가 0건으로 나옴(판정 PASS에는 영향 없음)"
+ ],
+ "started_at": "2026-11-20 11:18",
+ "scratch": {
+  "rank": {
+   "type": "priority_ranking",
+   "data": {
+    "source_refs": [
+     "proposal-calendar-primary:0o8ntmbuhta1i8k424j263p86g",
+     "cd10e876-db88-4546-bc6c-46b51142a43e",
+     "proposal-email-1a1f23971ff53681:0"
+    ],
+    "changes": [
+     {
+      "previous_rank": 2.0,
+      "change_type": "unchanged",
+      "reason": "순위 변동 없음",
+      "current_rank": 2.0,
+      "task_id": "cd10e876-db88-4546-bc6c-46b51142a43e"
+     },
+     {
+      "previous_rank": 1.0,
+      "change_type": "unchanged",
+      "reason": "순위 변동 없음",
+      "current_rank": 1.0,
+      "task_id": "proposal-calendar-primary:0o8ntmbuhta1i8k424j263p86g"
+     },
+     {
+      "previous_rank": 3.0,
+      "change_type": "unchanged",
+      "reason": "순위 변동 없음",
+      "current_rank": 3.0,
+      "task_id": "proposal-email-1a1f23971ff53681:0"
+     }
+    ],
+    "calculated_at": "2026-11-20T02:23:34.256095+00:00",
+    "priorities": [
+     {
+      "title": "IFRS17 결산 배치 점검 회의",
+      "score": 80.0,
+      "score_breakdown": {
+       "importance": 20.0,
+       "deadline": 40.0,
+       "blocked_or_overdue": 10.0,
+       "calendar_relevance": 10.0,
+       "meeting_commitment": 0.0
+      },
+      "rank": 1.0,
+      "reasons": [
+       "기한 초과",
+       "중요도 신호",
+       "지연됨",
+       "관련 일정 임박"
+      ],
+      "task_id": "proposal-calendar-primary:0o8ntmbuhta1i8k424j263p86g"
+     },
+     {
+      "title": "보험금 지급 API 장애 원인 분석",
+      "score": 75.0,
+      "score_breakdown": {
+       "importance": 20.0,
+       "deadline": 40.0,
+       "blocked_or_overdue": 15.0,
+       "calendar_relevance": 0.0,
+       "meeting_commitment": 0.0
+      },
+      "rank": 2.0,
+      "reasons": [
+       "기한 초과",
+       "중요도 신호",
+       "차단됨"
+      ],
+      "task_id": "cd10e876-db88-4546-bc6c-46b51142a43e"
+     },
+     {
+      "title": "어제 발생한 지급 배치 지연 장애의 원인과 조치 결과를 오늘 18시까지 공유하기",
+      "score": 70.0,
+      "score_breakdown": {
+       "importance": 20.0,
+       "deadline": 40.0,
+       "blocked_or_overdue": 10.0,
+       "calendar_relevance": 0.0,
+       "meeting_commitment": 0.0
+      },
+      "rank": 3.0,
+      "reasons": [
+       "기한 초과",
+       "중요도 신호",
+       "지연됨"
+      ],
+      "task_id": "proposal-email-1a1f23971ff53681:0"
+     }
+    ]
+   }
+  }
+ }
+}
