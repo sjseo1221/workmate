@@ -1,0 +1,91 @@
+{
+ "results": [
+  {
+   "step": "STEP01 A~E 등록·수정",
+   "verdict": "PASS",
+   "detail": "A~E 등록(서버: 상태·중요도·마감 일치, A=blocked, C=in_progress), 화면 중요도 열: ['2', '3', '4', '6', '9', '-', '-', '-', '-']",
+   "captures": [
+    "step01-tasks-registered.png"
+   ]
+  },
+  {
+   "step": "STEP02 오늘 브리핑 Top 3",
+   "verdict": "PASS",
+   "detail": "Top 3 = 1위 보험금 지급 API 장애 원인 분석 75점 / 2위 IFRS17 결산 배치 배포 승인 요청 50점 / 3위 청구 시스템 코드 리뷰 반영 38점 / 근거: 기한 초과 · 중요도 신호 · 차단됨 | 오늘 마감 · 중요도 신호 | 마감 임박 · 중요도 신호",
+   "captures": [
+    "step02-briefing-top3.png"
+   ]
+  },
+  {
+   "step": "STEP03 점수 구성 확인",
+   "verdict": "PASS",
+   "detail": "A 40+20+15, B 35+15, C 30+8 구성 점수가 표와 일치하고 합계가 표시 점수와 같음",
+   "captures": [
+    "step03-score-breakdown.png"
+   ]
+  },
+  {
+   "step": "STEP04 새로고침 결정성",
+   "verdict": "PASS",
+   "detail": "새로고침 2회 모두 같은 순위·점수·구성: 1위 보험금 지급 API 장애 원인 분석 75점 / 2위 IFRS17 결산 배치 배포 승인 요청 50점 / 3위 청구 시스템 코드 리뷰 반영 38점",
+   "captures": [
+    "step04-refresh-twice.png"
+   ]
+  },
+  {
+   "step": "STEP05 어시스턴트 브리핑",
+   "verdict": "FAIL",
+   "detail": "답변에 75 없음; 답변에 38 없음 | 답변: 오늘 브리핑입니다.\n\n- 오늘 일정은 1건입니다: 오전 10시부터 11시까지 **보험금 청구 시스템 배포 리허설**이 있습니다.\n- 메일 신호는 3건입니다.\n  1. **[PG사] 보험금 지급 API 인증서 교체 일정 안내**: 현재 인증서는 11월 30일(월)에 만료되고, 신규 인증서는 11월 25일(수)에 발급 예정입니다. 교체 가능 일정을 회신해야 합니다.\n  2. **[준법감시팀] 개인정보 마스킹 점검 결과 회신 요청**: 차세대 보험금 청구 시스템 2차 오픈 전 점검 결과를 11월 20일(금)까지 회신해야 합니다. 대상은 주민등록번호, 계좌번호, 연락처입니다.\n  3. **[개인 GitHub 알림 메일]**:",
+   "captures": [
+    "step05-assistant-briefing.png",
+    "step05-FAIL.png"
+   ]
+  },
+  {
+   "step": "STEP05 (수동 확인·원인 분석)",
+   "verdict": "FAIL 유지",
+   "detail": "순위·제목(A→B→C)은 브리핑 화면과 일치, 점수(75/50/38)는 답변에 없음. 원인: priority.py가 score를 priorities에 담지만 _render_daily_briefing_markdown은 점수를 출력하지 않고, phrase_answer는 LLM이 문장화하며 점수 포함 규칙이 없음. 제품 결함 후보(저중요도): 브리핑 답변에 점수 미보장. FR-BR-04(LLM이 순위·점수 변경 금지)는 위반 아님. 사용자 승인 후 STEP06부터 재개 예정",
+   "captures": [
+    "step05-FAIL.png"
+   ]
+  },
+  {
+   "step": "STEP06 C 완료 처리 (재개 후 결과)",
+   "verdict": "PASS",
+   "detail": "C 완료 처리 → 서버 상태 done",
+   "captures": [
+    "step06-c-done.png"
+   ]
+  },
+  {
+   "step": "STEP07 우선순위 재계산",
+   "verdict": "FAIL",
+   "detail": "변경 사유에 C(코드 리뷰 반영) 언급 없음 | 답변: 우선순위 다시 계산 결과입니다.\n\n1. 보험금 지급 API 장애 원인 분석 — 75점\n2. IFRS17 결산 배치 배포 승인 요청 — 50점\n3. 보험료 산출 로직 리팩터링 — 18점\n\n변경 사항:\n- 보험료 산출 로직 리팩터링: 새로 3위 진입\n- IFRS17 결산 배치 배포 승인 요청: 순위 변동 없음\n- 보험금 지급 API 장애 원인 분석: 순위 변동 없음\n- 기존 3위였던 항목은 Top 3에서 제외됨",
+   "captures": [
+    "step07-assistant-rerank.png",
+    "step07-FAIL.png"
+   ]
+  },
+  {
+   "step": "STEP07 (수동 확인·원인 분석)",
+   "verdict": "FAIL 유지",
+   "detail": "순위·점수(A75/B50/D18)·D 신규 진입·A/B 순위 유지는 기대와 일치. 변경 사유에 제외된 C가 제목으로 언급되지 않고 \"기존 3위였던 항목은 Top 3에서 제외됨\"으로만 표시. 원인 추정: LLM 문장화에서 제목 누락(코드 미확인). 제품 결함 후보(저중요도).",
+   "captures": [
+    "step07-FAIL.png"
+   ]
+  },
+  {
+   "step": "STEP08 브리핑 재확인 (재개 후 결과)",
+   "verdict": "PASS",
+   "detail": "Top 3 = 1위 보험금 지급 API 장애 원인 분석 75점 / 2위 IFRS17 결산 배치 배포 승인 요청 50점 / 3위 보험료 산출 로직 리팩터링 18점 | 변동 표시: 보험금 지급 A:  순위 변동 없음 / IFRS17 결:  순위 변동 없음 / 보험료 산출 로:  순위 변동 없음",
+   "captures": [
+    "step08-briefing-after-rerank.png"
+   ]
+  }
+ ],
+ "notes": [
+  "STEP05 결함 후보: 어시스턴트 브리핑 답변에 점수 미포함(LLM 문장화, Markdown 렌더에 점수 없음). 코드 수정 없음.",
+  "STEP07 결함 후보: 재계산 답변의 변경 사유에 제외 항목(C) 제목 미표시."
+ ],
+ "started_at": "2026-11-19 11:12"
+}

@@ -44,3 +44,10 @@
 
 # 포트폴리오 PDF는 문서에서 다시 내보낼 수 있는 산출물이다
 Workmate-AI-portfolio*.pdf
+
+# 통합 테스트 캡처 원본 — 실제 메일 제목 등이 보여 결과 기록(result.md·state.json)만 커밋한다.
+test-captures/**/*.png
+test-captures/**/*.zip
+test-captures/*.zip
+test-captures/workmate/
+test-captures/취합/
